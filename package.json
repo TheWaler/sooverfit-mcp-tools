@@ -1,0 +1,53 @@
+{
+  "name": "sooverfit-mcp-tools",
+  "version": "1.0.0",
+  "description": "Zero-dependency MCP server & CLI for GEO/SEO AI search audits (llms.txt, 14 AI bots), website contacts & tech-stack enrichment, public ATS job feeds, npm upgrade safety gates, and GitHub EOL/CVE compliance audits.",
+  "type": "module",
+  "main": "./src/mcp.js",
+  "bin": {
+    "sooverfit-mcp-tools": "./bin/mcp.js",
+    "sooverfit-tools": "./bin/cli.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "server.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/mcp.js",
+    "cli": "node bin/cli.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "claude-desktop",
+    "cursor",
+    "geo",
+    "seo",
+    "llms-txt",
+    "ats-jobs",
+    "lead-enrichment",
+    "npm-audit",
+    "cve",
+    "eol",
+    "apify"
+  ],
+  "homepage": "https://tools.sooverfit.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TheWaler/sooverfit-mcp-tools.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TheWaler/sooverfit-mcp-tools/issues"
+  },
+  "author": "So Overfit Tools (https://tools.sooverfit.com)",
+  "license": "MIT",
+  "dependencies": {}
+}
