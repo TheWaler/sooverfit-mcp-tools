@@ -3,6 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node >= 18](https://img.shields.io/badge/Node.js-%3E%3D18-brightgreen.svg)](package.json)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-success.svg)](package.json)
+[![So Overfit MCP Tools connector](https://glama.ai/mcp/connectors/com.sooverfit.tools/sooverfit-mcp-tools/badges/score.svg)](https://glama.ai/mcp/connectors/com.sooverfit.tools/sooverfit-mcp-tools)
 
 A **zero-dependency Model Context Protocol (MCP) server & CLI** giving Claude Desktop, Cursor, Claude Code, Windsurf, OpenClaw, and terminal workflows instant access to five live developer, SEO/GEO, B2B enrichment, ATS jobs, and security compliance tools:
 
@@ -17,6 +18,15 @@ A **zero-dependency Model Context Protocol (MCP) server & CLI** giving Claude De
 **Live browser sandboxes & interactive MCP Config Builder:** [https://tools.sooverfit.com](https://tools.sooverfit.com)
 **Remote Streamable HTTP MCP Endpoint (Zero Install, Zero Key):** `https://tools.sooverfit.com/mcp`
 **Official MCP Registry:** [`com.sooverfit.tools/sooverfit-mcp-tools`](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.sooverfit.tools/sooverfit-mcp-tools)
+**December 2026 Empirical Benchmark (30 Top AI & Dev Sites):** [https://tools.sooverfit.com/benchmark](https://tools.sooverfit.com/benchmark)
+
+## Try & Inspect on Glama
+
+Before installing, you can inspect this server on [Glama MCP Servers](https://glama.ai/mcp/servers/TheWaler/sooverfit-mcp-tools) or view the hosted Streamable HTTP listing on [Glama MCP Connectors](https://glama.ai/mcp/connectors/com.sooverfit.tools/sooverfit-mcp-tools) to:
+
+- browse all five tools, schemas, and independent TDQS quality scores (Grade A)
+- check live endpoint uptime and health
+- test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector)
 
 ---
 
