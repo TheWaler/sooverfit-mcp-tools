@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.TheWaler/sooverfit-mcp-tools",
-  "title": "So Overfit MCP Tools (GEO/SEO, Contacts, ATS Jobs, npm Diff, Repo EOL/CVE)",
-  "description": "Zero-dependency MCP server exposing 5 live developer, SEO/GEO AI readiness, B2B contact/tech enrichment, public ATS jobs, and repo CVE/EOL compliance tools. Works free with zero API key for single targets; scales to bulk batches via Apify.",
-  "version": "1.0.0",
+  "name": "com.sooverfit.tools/sooverfit-mcp-tools",
+  "title": "So Overfit MCP Tools",
+  "description": "GEO/SEO AI audit, B2B contacts & tech enricher, ATS jobs, npm diff & GitHub EOL/CVE tools.",
+  "version": "1.1.0",
   "websiteUrl": "https://tools.sooverfit.com",
   "repository": {
     "url": "https://github.com/TheWaler/sooverfit-mcp-tools",
@@ -12,7 +12,15 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://mcp.apify.com/?tools=thewaler/geo-seo-ai-readiness-auditor,thewaler/website-contacts-tech-enricher,thewaler/ats-jobs-scraper,thewaler/npm-upgrade-diff,thewaler/repo-eol-cve-auditor"
+      "url": "https://tools.sooverfit.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional Bearer <APIFY_TOKEN> for bulk batches, crawls & ATS presets (single-target runs free without a key).",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
     }
   ]
 }

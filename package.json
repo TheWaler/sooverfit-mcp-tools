@@ -1,6 +1,6 @@
 {
   "name": "sooverfit-mcp-tools",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zero-dependency MCP server & CLI for GEO/SEO AI search audits (llms.txt, 14 AI bots), website contacts & tech-stack enrichment, public ATS job feeds, npm upgrade safety gates, and GitHub EOL/CVE compliance audits.",
   "type": "module",
   "main": "./src/mcp.js",

@@ -15,12 +15,29 @@ A **zero-dependency Model Context Protocol (MCP) server & CLI** giving Claude De
 | `repo_eol_cve_audit` | `repo-eol <owner/repo>` | Audit GitHub manifests (`Dockerfile`, `package.json`, `pyproject.toml`, `go.mod`, etc.) against `endoflife.date`, OSV CVEs & CISA KEV | 1 public repo | [Apify Actor](https://apify.com/thewaler/repo-eol-cve-auditor) ($0.025/repo) |
 
 **Live browser sandboxes & interactive MCP Config Builder:** [https://tools.sooverfit.com](https://tools.sooverfit.com)
+**Remote Streamable HTTP MCP Endpoint (Zero Install, Zero Key):** `https://tools.sooverfit.com/mcp`
+**Official MCP Registry:** [`com.sooverfit.tools/sooverfit-mcp-tools`](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.sooverfit.tools/sooverfit-mcp-tools)
 
 ---
 
 ## 10-Second Quickstart (Zero API Key Required)
 
-### Claude Desktop / Cursor / Windsurf (`mcpServers`)
+### Option 1: Remote Streamable HTTP MCP (Fastest — One URL, No Install)
+
+Connect Claude, Cursor, VS Code, Windsurf, or any Streamable HTTP MCP client directly to `https://tools.sooverfit.com/mcp` — **no local process and no API key needed** for single-target checks (add an optional `Authorization: Bearer <APIFY_TOKEN>` header for bulk runs):
+
+```json
+{
+  "mcpServers": {
+    "sooverfit-tools": {
+      "type": "http",
+      "url": "https://tools.sooverfit.com/mcp"
+    }
+  }
+}
+```
+
+### Option 2: Local STDIO MCP via `npx` (Claude Desktop / Cursor / Windsurf)
 
 Add this to your MCP configuration — **no signup or API key needed** for single-target checks:
 
