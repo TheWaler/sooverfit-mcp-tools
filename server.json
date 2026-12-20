@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.sooverfit.tools/sooverfit-mcp-tools",
   "title": "So Overfit MCP Tools",
-  "description": "GEO/SEO AI audit, B2B contacts & tech enricher, ATS jobs, npm diff & GitHub EOL/CVE tools.",
-  "version": "1.1.0",
+  "description": "7 HTTP/DNS tools: GEO/SEO, contacts, ATS jobs, npm diff, EOL/CVE, Markdown extract, HN monitor.",
+  "version": "1.2.0",
   "websiteUrl": "https://tools.sooverfit.com",
   "repository": {
     "url": "https://github.com/TheWaler/sooverfit-mcp-tools",
