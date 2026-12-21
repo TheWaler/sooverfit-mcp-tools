@@ -80,7 +80,7 @@ function startMockServers() {
             before: { overallScore: 80, grade: 'B' },
             after: { overallScore: 95, grade: 'A' },
             scoreDelta: 15,
-            fixedIssues: ['MISSING_JSON_LD'],
+            fixedIssues: [{ code: 'MISSING_JSON_LD', severity: 'high' }],
             files: { 'llms.txt': '# Linear', 'robots.txt': 'User-agent: *', 'schema.jsonld': '{}' }
           })
         );
@@ -298,6 +298,8 @@ test('CLI executes fix-pack, extract, and hn against mock API', async () => {
     const c1 = await runCli(['fix-pack', 'linear.app'], { stdout: { write: (s) => (fpOut += s) }, stderr: { write: () => {} } }, { apiBase: mock.baseUrl });
     assert.equal(c1, 0);
     assert.match(fpOut, /80\/B -> \*\*95\/A\*\*/);
+    assert.match(fpOut, /MISSING_JSON_LD/);
+    assert.doesNotMatch(fpOut, /\[object Object\]/);
 
     let exOut = '';
     const c2 = await runCli(['extract', 'https://resend.com'], { stdout: { write: (s) => (exOut += s) }, stderr: { write: () => {} } }, { apiBase: mock.baseUrl });

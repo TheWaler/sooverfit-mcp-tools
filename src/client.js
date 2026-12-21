@@ -420,7 +420,9 @@ export function formatSummary(name, payload, mode) {
     const before = payload.before || {};
     const after = payload.after || {};
     const delta = payload.scoreDelta ?? ((after.overallScore ?? 0) - (before.overallScore ?? 0));
-    const fixed = Array.isArray(payload.fixedIssues) ? payload.fixedIssues : [];
+    const fixed = Array.isArray(payload.fixedIssues)
+      ? payload.fixedIssues.map((i) => (typeof i === 'string' ? i : i?.code || i?.title || i?.message || '')).filter(Boolean)
+      : [];
     const files = payload.files || {};
     const fileNames = Object.keys(files).filter((k) => Boolean(files[k]));
     return [
