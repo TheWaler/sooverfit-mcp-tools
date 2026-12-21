@@ -3,15 +3,15 @@ import { executeTool } from './client.js';
 
 export const SERVER_INFO = {
   name: 'sooverfit-mcp-tools',
-  version: '1.0.0'
+  version: '1.3.0'
 };
 
 export const SUPPORTED_PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
 export const SERVER_INSTRUCTIONS = [
-  'So Overfit MCP Tools provides 5 live developer, SEO/GEO, B2B contact/tech enrichment, ATS jobs, and security audit tools.',
+  'So Overfit MCP Tools provides 8 live developer, GEO/SEO audit & Fix Pack, URL-to-Markdown, Hacker News monitor, B2B contact/tech enrichment, ATS jobs, and security audit tools.',
   'Single-target checks run free with zero API key via https://tools.sooverfit.com.',
-  `For bulk multi-target crawls/batches, set APIFY_TOKEN in your environment or connect to Hosted Apify MCP: ${HOSTED_MCP_ALL_URL}`
+  `For bulk multi-target runs or full 15-page GEO Fix Packs ($0.50), pay directly per call via x402 (Base USDC) or MPP (Tempo) at https://tools.sooverfit.com/.well-known/x402, set APIFY_TOKEN, or connect to Hosted Apify MCP: ${HOSTED_MCP_ALL_URL}`
 ].join(' ');
 
 export class McpServer {

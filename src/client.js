@@ -5,7 +5,7 @@ import {
   TOOL_MAP
 } from './tools.js';
 
-const USER_AGENT = 'sooverfit-mcp-tools/1.0.0 (+https://tools.sooverfit.com)';
+const USER_AGENT = 'sooverfit-mcp-tools/1.3.0 (+https://tools.sooverfit.com)';
 
 function cleanString(v, max = 300) {
   if (typeof v !== 'string') return '';
@@ -21,14 +21,26 @@ function cleanStringArray(arr, maxItems = 200, maxLen = 300) {
 }
 
 export function buildUpgradeMessage(tool, reason) {
+  if (!tool.actorApiId) {
+    return [
+      `Paid/batch mode requested (${reason}), which exceeds the free sandbox cap.`,
+      '',
+      'Unlock directly with zero account signup via dual-protocol x402 (Base USDC) or MPP (Tempo):',
+      `1. Paid endpoint (${tool.x402Price || tool.pricing}): ${tool.x402Url || tool.storeUrl}`,
+      '2. CLI quickstart: npx agentcash try https://tools.sooverfit.com OR npx mppx discover validate https://tools.sooverfit.com/openapi.json',
+      `3. Interactive web tool: ${tool.webUrl}`,
+      '4. Machine discovery: https://tools.sooverfit.com/.well-known/x402'
+    ].join('\n');
+  }
   return [
     `Batch/advanced mode requested (${reason}), which exceeds the free single-target sandbox cap.`,
     '',
-    'How to unlock bulk & scheduled execution (pay-per-event, no start fee):',
+    'How to unlock bulk & scheduled execution (pay-per-event, no start fee — or direct x402/MPP USDC):',
     `1. Set APIFY_TOKEN in your MCP client env and re-run the exact same tool call, OR`,
     `2. Connect directly to Hosted MCP: ${tool.mcpUrl}`,
     `3. Or run via Apify Store: ${tool.storeUrl} (${tool.pricing})`,
-    `4. All 5 tools hosted together: ${HOSTED_MCP_ALL_URL}`
+    `4. All 5 Apify tools hosted together: ${HOSTED_MCP_ALL_URL}`,
+    ...(tool.x402Url ? [`5. Direct zero-signup pay-per-call (${tool.x402Price}) via x402 Base / MPP Tempo: ${tool.x402Url}`] : [])
   ].join('\n');
 }
 
@@ -197,6 +209,68 @@ export function planExecution(name, rawArgs = {}) {
     return { mode: 'free', tool, endpoint: '/api/repo-eol', query: { repo: allRepos[0] } };
   }
 
+  if (name === 'page_extract_markdown') {
+    const urls = cleanStringArray(args.urls);
+    const single = cleanString(args.url, 500);
+    const allUrls = urls.length ? urls : single ? [single] : [];
+    if (!allUrls.length) {
+      return { error: 'Missing required parameter: url (e.g. "https://resend.com").', code: 'INVALID_INPUT' };
+    }
+    const maxChars = Number.isInteger(args.maxChars) ? args.maxChars : 6000;
+    if (allUrls.length > 1 || maxChars > 6000) {
+      const reason = allUrls.length > 1 ? `${allUrls.length} URLs` : `maxChars=${maxChars}`;
+      return { mode: 'x402', tool, reason };
+    }
+    return { mode: 'free', tool, endpoint: '/api/page-extract', query: { url: allUrls[0], maxChars: String(maxChars) } };
+  }
+
+  if (name === 'hn_keyword_monitor') {
+    const keywords = cleanStringArray(args.keywords, 10, 80);
+    const single = cleanString(args.keyword, 80);
+    const allKeywords = keywords.length ? keywords : single ? [single] : [];
+    if (!allKeywords.length) {
+      return { error: 'Missing required parameter: keyword (e.g. "postgresql" or "mcp").', code: 'INVALID_INPUT' };
+    }
+    const scope = cleanString(args.scope, 20) || 'all';
+    const hoursBack = Number.isInteger(args.hoursBack) ? args.hoursBack : 72;
+    const maxThreads = Number.isInteger(args.maxThreads) ? args.maxThreads : 5;
+    if (allKeywords.length > 1 || hoursBack > 168 || maxThreads > 5) {
+      const reason =
+        allKeywords.length > 1
+          ? `${allKeywords.length} keywords`
+          : hoursBack > 168
+            ? `hoursBack=${hoursBack}`
+            : `maxThreads=${maxThreads}`;
+      return { mode: 'x402', tool, reason };
+    }
+    return {
+      mode: 'free',
+      tool,
+      endpoint: '/api/hn-monitor',
+      query: { keyword: allKeywords[0], scope, hoursBack: String(hoursBack) }
+    };
+  }
+
+  if (name === 'geo_fix_pack') {
+    const url = cleanString(args.url, 300);
+    if (!url) {
+      return { error: 'Missing required parameter: url (e.g. "linear.app").', code: 'INVALID_INPUT' };
+    }
+    const maxPages = Number.isInteger(args.maxPages) ? args.maxPages : 3;
+    const includeLlmsFull = args.includeLlmsFull === true;
+    const trainingBotPolicy = args.trainingBotPolicy === 'block' ? 'block' : 'allow';
+    if (maxPages > 3 || includeLlmsFull) {
+      const reason = includeLlmsFull ? 'includeLlmsFull=true' : `maxPages=${maxPages}`;
+      return { mode: 'x402', tool, reason };
+    }
+    return {
+      mode: 'free',
+      tool,
+      endpoint: '/api/geo-fix-pack',
+      query: { url, trainingBotPolicy }
+    };
+  }
+
   return { error: `Unsupported tool: ${name}`, code: 'UNKNOWN_TOOL' };
 }
 
@@ -313,6 +387,52 @@ export function formatSummary(name, payload, mode) {
     ].join('\n');
   }
 
+  if (name === 'page_extract_markdown') {
+    const headings = Array.isArray(r.headings) ? r.headings.length : 0;
+    const tables = Array.isArray(r.tables) ? r.tables.length : 0;
+    const links = Array.isArray(r.links) ? r.links.length : 0;
+    const preview = typeof r.markdown === 'string' ? r.markdown.slice(0, 1200) : '';
+    return [
+      `## Extracted Markdown: ${r.title || r.finalUrl || r.url || 'target'}`,
+      `- **URL:** ${r.finalUrl || r.url || 'unknown'}`,
+      `- **Stats:** ${r.wordCount ?? 0} words | ~${r.estimatedTokens ?? 0} tokens | ${headings} headings | ${tables} tables | ${links} links`,
+      '',
+      preview,
+      '',
+      '_5-URL batches & 50,000 chars/page ($0.005 USDC via x402/MPP): https://tools.sooverfit.com/api/x402/page-extract_'
+    ].join('\n');
+  }
+
+  if (name === 'hn_keyword_monitor') {
+    const threads = Array.isArray(payload.threads) ? payload.threads : [];
+    const s = payload.summary || {};
+    const lines = [
+      `## Hacker News Monitor (${threads.length} grouped thread(s) from ${s.totalMatches ?? threads.length} match(es))`
+    ];
+    for (const t of threads.slice(0, 8)) {
+      lines.push(`- **${t.storyTitle || t.title || 'Thread'}** (${t.matchCount ?? 1} matches, ${t.points ?? 0} pts) — ${t.hnUrl || t.url || ''}`);
+    }
+    lines.push('', '_5 keywords, 20 exclusions & 50 threads ($0.008 USDC via x402/MPP): https://tools.sooverfit.com/api/x402/hn-monitor_');
+    return lines.join('\n');
+  }
+
+  if (name === 'geo_fix_pack') {
+    const before = payload.before || {};
+    const after = payload.after || {};
+    const delta = payload.scoreDelta ?? ((after.overallScore ?? 0) - (before.overallScore ?? 0));
+    const fixed = Array.isArray(payload.fixedIssues) ? payload.fixedIssues : [];
+    const files = payload.files || {};
+    const fileNames = Object.keys(files).filter((k) => Boolean(files[k]));
+    return [
+      `## AI Search Readiness Fix Pack: ${payload.domain || payload.url || 'target'}`,
+      `- **Verified Score Proof:** ${before.overallScore ?? 'N/A'}/${before.grade ?? '?'} -> **${after.overallScore ?? 'N/A'}/${after.grade ?? '?'}** (${delta >= 0 ? '+' : ''}${delta} pts)`,
+      `- **Pages Crawled:** ${payload.pagesCrawled ?? 1} | **Fixed Issues:** ${fixed.length ? fixed.join(', ') : 'none'}`,
+      `- **Generated Files:** ${fileNames.join(', ') || 'llms.txt, robots.txt, schema.jsonld'}`,
+      '',
+      '_Full 15-page crawl + consolidated /llms-full.txt ($0.50 USDC via x402 Base / MPP Tempo): https://tools.sooverfit.com/api/x402/geo-fix-pack_'
+    ].join('\n');
+  }
+
   return JSON.stringify(payload, null, 2);
 }
 
@@ -333,6 +453,24 @@ export async function executeTool(name, args = {}, options = {}) {
   const apifyBase = (options.apifyBase || DEFAULT_APIFY_BASE).replace(/\/+$/, '');
   const apifyToken = cleanString(options.apifyToken ?? process.env.APIFY_TOKEN ?? '', 200);
   const timeoutMs = options.timeoutMs || 45000;
+
+  if (plan.mode === 'x402') {
+    const msg = buildUpgradeMessage(plan.tool, plan.reason);
+    return {
+      ok: false,
+      isError: true,
+      code: 'X402_PAYMENT_REQUIRED',
+      text: msg,
+      structuredContent: {
+        ok: false,
+        code: 'X402_PAYMENT_REQUIRED',
+        reason: plan.reason,
+        x402Url: plan.tool.x402Url || plan.tool.storeUrl,
+        webUrl: plan.tool.webUrl,
+        pricing: plan.tool.pricing
+      }
+    };
+  }
 
   if (plan.mode === 'apify') {
     if (!apifyToken) {

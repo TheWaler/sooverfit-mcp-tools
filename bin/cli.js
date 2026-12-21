@@ -28,11 +28,17 @@ export function parseCliArgs(argv) {
   return { command: positional[0] || '', args: positional.slice(1), flags };
 }
 
-export const HELP_TEXT = `sooverfit-mcp-tools v${SERVER_INFO.version} — Free single-target MCP server & CLI (bulk via Apify)
+export const HELP_TEXT = `sooverfit-mcp-tools v${SERVER_INFO.version} — 8 Free MCP tools & CLI (bulk via x402/MPP & Apify)
 
 Usage:
   sooverfit-mcp-tools                          Start STDIO MCP server (for Claude, Cursor, Windsurf)
   sooverfit-tools geo <url>                    Audit Technical SEO, GEO/AI crawlers & llms.txt
+  sooverfit-tools fix-pack <url> [--policy allow|block]
+                                               Generate llms.txt, JSON-LD @graph & 14-bot robots.txt Fix Pack
+  sooverfit-tools extract <url> [--max-chars N]
+                                               Extract clean LLM-ready Markdown, GFM tables & metadata
+  sooverfit-tools hn <keyword> [--scope all|stories|comments|ask|show] [--hours 72]
+                                               Monitor deduplicated Hacker News stories & comments
   sooverfit-tools contacts <domain>            Extract emails, MX/SPF/DMARC, socials & tech stack
   sooverfit-tools jobs <target> [--keyword K] [--remote]
                                                Search Greenhouse/Ashby/Lever/SmartRecruiters/Recruitee jobs
@@ -46,7 +52,7 @@ Flags:
   --help, -h    Show this help
   --version, -v Show version
 
-Web sandboxes & docs: https://tools.sooverfit.com
+Web sandboxes, 30-site benchmark & x402/MPP docs: https://tools.sooverfit.com
 `;
 
 export async function runCli(argv = process.argv.slice(2), io = { stdout: process.stdout, stderr: process.stderr }, options = {}) {
@@ -93,6 +99,21 @@ export async function runCli(argv = process.argv.slice(2), io = { stdout: proces
   } else if (command === 'repo-eol') {
     toolName = 'repo_eol_cve_audit';
     toolArgs.repo = args[0];
+  } else if (command === 'fix-pack') {
+    toolName = 'geo_fix_pack';
+    toolArgs.url = args[0];
+    if (flags.policy) toolArgs.trainingBotPolicy = String(flags.policy);
+    if (flags['max-pages']) toolArgs.maxPages = Number.parseInt(flags['max-pages'], 10);
+    if (flags['llms-full']) toolArgs.includeLlmsFull = true;
+  } else if (command === 'extract') {
+    toolName = 'page_extract_markdown';
+    toolArgs.url = args[0];
+    if (flags['max-chars']) toolArgs.maxChars = Number.parseInt(flags['max-chars'], 10);
+  } else if (command === 'hn') {
+    toolName = 'hn_keyword_monitor';
+    toolArgs.keyword = args[0];
+    if (flags.scope) toolArgs.scope = String(flags.scope);
+    if (flags.hours) toolArgs.hoursBack = Number.parseInt(flags.hours, 10);
   } else {
     io.stderr.write(`Unknown command: ${command}\nRun with --help for usage.\n`);
     return 2;

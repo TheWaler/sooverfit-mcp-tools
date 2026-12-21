@@ -71,6 +71,52 @@ function startMockServers() {
         return;
       }
 
+      if (req.url.startsWith('/api/geo-fix-pack')) {
+        res.end(
+          JSON.stringify({
+            ok: true,
+            domain: 'linear.app',
+            pagesCrawled: 3,
+            before: { overallScore: 80, grade: 'B' },
+            after: { overallScore: 95, grade: 'A' },
+            scoreDelta: 15,
+            fixedIssues: ['MISSING_JSON_LD'],
+            files: { 'llms.txt': '# Linear', 'robots.txt': 'User-agent: *', 'schema.jsonld': '{}' }
+          })
+        );
+        return;
+      }
+
+      if (req.url.startsWith('/api/page-extract')) {
+        res.end(
+          JSON.stringify({
+            ok: true,
+            result: {
+              url: 'https://resend.com/',
+              title: 'Resend',
+              wordCount: 500,
+              estimatedTokens: 700,
+              headings: ['Email for developers'],
+              tables: [],
+              links: ['https://resend.com/docs'],
+              markdown: '# Email for developers'
+            }
+          })
+        );
+        return;
+      }
+
+      if (req.url.startsWith('/api/hn-monitor')) {
+        res.end(
+          JSON.stringify({
+            ok: true,
+            threads: [{ storyTitle: 'Show HN: MCP Tools', matchCount: 3, points: 120, hnUrl: 'https://news.ycombinator.com/item?id=1' }],
+            summary: { totalMatches: 3 }
+          })
+        );
+        return;
+      }
+
       res.statusCode = 404;
       res.end(JSON.stringify({ ok: false, error: 'Not found' }));
     });
@@ -112,6 +158,7 @@ test('MCP server handles initialize, ping, notifications, and tools/list over ND
   assert.equal(lines[1].id, 2);
   assert.deepEqual(lines[1].result, {});
   assert.equal(lines[2].id, 3);
+  assert.equal(lines[2].result.tools.length, 8);
   assert.equal(lines[2].result.tools.length, TOOLS.length);
   assert.ok(lines[2].result.tools.every((t) => t.annotations?.readOnlyHint === true));
 });
@@ -222,6 +269,50 @@ test('CLI executes npm-diff against mock API in markdown and --json modes', asyn
   }
 });
 
+test('planExecution routes new tools (geo_fix_pack, page_extract_markdown, hn_keyword_monitor) to free and x402 modes', async () => {
+  const fpFree = planExecution('geo_fix_pack', { url: 'linear.app', trainingBotPolicy: 'block' });
+  assert.equal(fpFree.mode, 'free');
+  assert.equal(fpFree.endpoint, '/api/geo-fix-pack');
+  assert.equal(fpFree.query.trainingBotPolicy, 'block');
+
+  const fpPaid = planExecution('geo_fix_pack', { url: 'linear.app', maxPages: 10, includeLlmsFull: true });
+  assert.equal(fpPaid.mode, 'x402');
+
+  const pePaid = planExecution('page_extract_markdown', { urls: ['https://a.com', 'https://b.com'] });
+  assert.equal(pePaid.mode, 'x402');
+
+  const hnPaid = planExecution('hn_keyword_monitor', { keywords: ['mcp', 'x402'] });
+  assert.equal(hnPaid.mode, 'x402');
+
+  const upgradeRes = await executeTool('geo_fix_pack', { url: 'linear.app', includeLlmsFull: true });
+  assert.equal(upgradeRes.isError, true);
+  assert.equal(upgradeRes.code, 'X402_PAYMENT_REQUIRED');
+  assert.match(upgradeRes.text, /api\/x402\/geo-fix-pack/);
+  assert.match(upgradeRes.text, /\$0\.50 USDC/);
+});
+
+test('CLI executes fix-pack, extract, and hn against mock API', async () => {
+  const mock = await startMockServers();
+  try {
+    let fpOut = '';
+    const c1 = await runCli(['fix-pack', 'linear.app'], { stdout: { write: (s) => (fpOut += s) }, stderr: { write: () => {} } }, { apiBase: mock.baseUrl });
+    assert.equal(c1, 0);
+    assert.match(fpOut, /80\/B -> \*\*95\/A\*\*/);
+
+    let exOut = '';
+    const c2 = await runCli(['extract', 'https://resend.com'], { stdout: { write: (s) => (exOut += s) }, stderr: { write: () => {} } }, { apiBase: mock.baseUrl });
+    assert.equal(c2, 0);
+    assert.match(exOut, /500 words/);
+
+    let hnOut = '';
+    const c3 = await runCli(['hn', 'mcp'], { stdout: { write: (s) => (hnOut += s) }, stderr: { write: () => {} } }, { apiBase: mock.baseUrl });
+    assert.equal(c3, 0);
+    assert.match(hnOut, /Show HN: MCP Tools/);
+  } finally {
+    await mock.close();
+  }
+});
+
 test('MCP tools/call executes live against production https://tools.sooverfit.com', async () => {
   const server = new McpServer();
   const resp = await server.handleMessage({
@@ -237,4 +328,19 @@ test('MCP tools/call executes live against production https://tools.sooverfit.co
   assert.equal(resp.result.isError, false);
   assert.equal(resp.result.structuredContent.result.overallScore, 100);
   assert.match(resp.result.content[0].text, /100\/100 \(Grade A\)/);
+
+  const fpResp = await server.handleMessage({
+    jsonrpc: '2.0',
+    id: 43,
+    method: 'tools/call',
+    params: {
+      name: 'geo_fix_pack',
+      arguments: { url: 'linear.app' }
+    }
+  });
+  assert.equal(fpResp.id, 43);
+  assert.equal(fpResp.result.isError, false);
+  assert.equal(fpResp.result.structuredContent.ok, true);
+  assert.ok(fpResp.result.structuredContent.after.overallScore >= fpResp.result.structuredContent.before.overallScore);
+  assert.match(fpResp.result.content[0].text, /Verified Score Proof/);
 });
